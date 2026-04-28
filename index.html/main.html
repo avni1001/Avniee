@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Classifier - Main</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 50%, #e8eaf6 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .upload-area {
+            border: 3px dashed #a0aec0;
+            border-radius: 16px;
+            padding: 60px 20px;
+            margin-bottom: 30px;
+            background: linear-gradient(145deg, #f7fafc, #edf2f7);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: linear-gradient(145deg, #f0f9ff, #e6f3ff);
+            transform: translateY(-2px);
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: linear-gradient(145deg, #ebf8ff, #bee3f8);
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            color: #a0aec0;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .upload-text {
+            color: #4a5568;
+            font-size: 1.2em;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: #718096;
+            font-size: 0.95em;
+        }
+
+        #preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            display: none;
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .prediction {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .prediction h3 {
+            font-size: 1.4em;
+            margin-bottom: 8px;
+        }
+
+        .confidence {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .all-predictions {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+
+        .prediction-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(72, 187, 120, 0.3);
+            margin-top: 20px;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(72, 187, 120, 0.4);
+        }
+
+        .loading {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖼️ AI Flower Classifier</h1>
+        <p class="subtitle">Upload lily or hibiscus image to test</p>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">🌸</div>
+            <div class="upload-text">Upload Flower Image</div>
+            <div class="upload-subtext">JPG, PNG - Lily vs Hibiscus</div>
+            <input type="file" id="imageInput" accept="image/*">
+        </div>
+
+        <img id="preview" alt="Preview" crossorigin="anonymous">
+
+        <div class="status" id="status"></div>
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>Classifying...</div>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="results" id="results">
+            <div class="prediction" id="prediction">
+                <h3 id="className">-</h3>
+                <div class="confidence" id="confidence">-</div>
+                <div class="all-predictions" id="allPredictions"></div>
+            </div>
+        </div>
+
+        <button class="next-btn" onclick="window.location.href='chatbot.html'">Next → Chatbot</button>
+    </div>
+
+    <script>
+        let model = null;
+
+        const uploadArea = document.getElementById('uploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const preview = document.getElementById('preview');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const classNameEl = document.getElementById('className');
+        const confidenceEl = document.getElementById('confidence');
+        const allPredictionsEl = document.getElementById('allPredictions');
+        const errorEl = document.getElementById('error');
+        const statusEl = document.getElementById('status');
+
+        // PERFECT WORKING VERSION - Direct model load
+        async function loadModel() {
+            try {
+                statusEl.textContent = 'Loading model...';
+                statusEl.style.display = 'block';
+                
+                // Direct Teachable Machine URLs
+                const modelURL = 'https://teachablemachine.withgoogle.com/models/YEvp1VHhz/model.json';
+                const metadataURL = 'https://teachablemachine.withgoogle.com/models/YEvp1VHhz/metadata.json';
+                
+                model = await tmImage.load(modelURL, metadataURL);
+                
+                statusEl.textContent = `✅ Ready! Classes: ${model.getClassLabels().join(', ')}`;
+                statusEl.style.color = 'green';
+                statusEl.style.background = '#d4edda';
+                
+                console.log('Model loaded:', model.getClassLabels());
+            } catch (error) {
+                console.error('Model load failed:', error);
+                statusEl.textContent = 'Model failed to load';
+                statusEl.style.color = 'red';
+            }
+        }
+
+        // Upload handlers
+        uploadArea.addEventListener('click', () => imageInput.click());
+        
+        imageInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+        
+        ['dragover', 'dragenter'].forEach(event => {
+            uploadArea.addEventListener(event, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.classList.add('dragover');
+            });
+        });
+        
+        ['dragleave', 'drop'].forEach(event => {
+            uploadArea.addEventListener(event, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                uploadArea.classList.remove('dragover');
+                if (event === 'drop' && e.dataTransfer.files[0]) {
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            });
+        });
+
+        async function handleFile(file) {
+            if (!model) {
+                alert('Please wait for model to load first!');
+                return;
+            }
+            
+            if (!file.type.startsWith('image/')) {
+                showError('Please select an image');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.onload = () => predict();
+                preview.onerror = () => showError('Image failed to load');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function predict() {
+            try {
+                hideError();
+                hideResults();
+                showLoading();
+
+                // CRITICAL: Standard TM prediction flow
+                const predictions = await model.predict(preview);
+                
+                // Process predictions
+                let maxProb = 0;
+                let topClass = '';
+                
+                allPredictionsEl.innerHTML = '';
+                predictions.forEach((prediction, index) => {
+                    const prob = prediction.probability;
+                    if (prob > maxProb) {
+                        maxProb = prob;
+                        topClass = prediction.className;
+                    }
+                    
+                    // Add to list
+                    const div = document.createElement('div');
+                    div.className = 'prediction-item';
+                    div.innerHTML = `<span>${prediction.className}</span><span>${(prob*100).toFixed(1)}%</span>`;
+                    allPredictionsEl.appendChild(div);
+                });
+
+                // Show top result
+                classNameEl.textContent = topClass;
+                confidenceEl.textContent = `${(maxProb*100).toFixed(1)}% confidence`;
+                
+                showResults();
+                
+            } catch (error) {
+                console.error('Prediction error:', error);
+                showError(`Prediction failed: ${error.message}`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // UI Helpers
+        function showLoading() { loading.style.display = 'block'; }
+        function hideLoading() { loading.style.display = 'none'; }
+        function showResults() { results.style.display = 'block'; }
+        function hideResults() { results.style.display = 'none'; }
+        function showError(msg) {
+            errorEl.textContent = msg;
+            errorEl.style.display = 'block';
+            hideLoading();
+        }
+        function hideError() { errorEl.style.display = 'none'; }
+
+        // Load model on start
+        window.addEventListener('load', loadModel);
+    </script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avni's AI Playground</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400;500&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ffeef5 0%, #ffd6e7 25%, #ffccdd 50%, #ffb3d9 75%, #ff99cc 100%);
+            position: relative;
+        }
+
+        /* Animated Falling Hearts */
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: #ff69b4;
+            animation: fall linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Title */
+        .title {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            color: #ff1493;
+            text-shadow: 2px 2px 4px rgba(255, 182, 193, 0.5);
+            z-index: 10;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 2px 2px 4px rgba(255, 182, 193, 0.5), 0 0 10px rgba(255, 20, 147, 0.3);
+            }
+            to {
+                text-shadow: 2px 2px 4px rgba(255, 182, 193, 0.8), 0 0 20px rgba(255, 20, 147, 0.6);
+            }
+        }
+
+        /* Main Container */
+        .container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Robot Image */
+        .robot {
+            flex: 0 0 200px;
+            height: 300px;
+            background: linear-gradient(145deg, #ffddf5, #ffd6e7);
+            border-radius: 30px;
+            position: relative;
+            box-shadow: 
+                0 20px 40px rgba(255, 182, 193, 0.3),
+                inset 0 5px 10px rgba(255, 255, 255, 0.5);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .robot::before {
+            content: '🤖✨';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 4rem;
+            z-index: 2;
+        }
+
+        .robot::after {
+            content: '';
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 30px;
+            background: linear-gradient(145deg, #ff99cc, #ff66b2);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+        }
+
+        /* Login Box */
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 
+                0 25px 50px rgba(255, 182, 193, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            min-width: 300px;
+            margin-left: 30px;
+            animation: slideInRight 1s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .login-box h2 {
+            color: #ff1493;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .login-box p {
+            color: #ff69b4;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        /* Password Input */
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 182, 193, 0.3);
+            border-radius: 15px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #ff1493;
+            box-shadow: 0 0 20px rgba(255, 20, 147, 0.2);
+            transform: scale(1.02);
+        }
+
+        /* Login Button */
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(145deg, #ff1493, #ff69b4);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(255, 20, 147, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(255, 20, 147, 0.6);
+        }
+
+        .login-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Error Message */
+        .error {
+            background: linear-gradient(145deg, #ffcccc, #ff9999);
+            color: #cc0000;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 500;
+            animation: shake 0.5s ease-in-out;
+            display: none;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .login-box {
+                margin-left: 0;
+                max-width: 350px;
+            }
+            
+            .robot {
+                flex: none;
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Falling Hearts -->
+    <div class="heart" style="left: 10%; animation-duration: 8s; animation-delay: 0s;">💖</div>
+    <div class="heart" style="left: 20%; animation-duration: 10s; animation-delay: 2s;">💕</div>
+    <div class="heart" style="left: 30%; animation-duration: 9s; animation-delay: 1s;">💗</div>
+    <div class="heart" style="left: 40%; animation-duration: 11s; animation-delay: 3s;">💖</div>
+    <div class="heart" style="left: 50%; animation-duration: 7s; animation-delay: 4s;">💕</div>
+    <div class="heart" style="left: 60%; animation-duration: 12s; animation-delay: 1.5s;">💗</div>
+    <div class="heart" style="left: 70%; animation-duration: 9s; animation-delay: 2.5s;">💖</div>
+    <div class="heart" style="left: 80%; animation-duration: 10s; animation-delay: 0.5s;">💕</div>
+    <div class="heart" style="left: 90%; animation-duration: 8s; animation-delay: 3.5s;">💗</div>
+
+    <!-- Title -->
+    <h1 class="title">Avni's AI Playground</h1>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Cute Robot -->
+        <div class="robot"></div>
+
+        <!-- Login Box -->
+        <div class="login-box">
+            <h2>🔐 Welcome Back!</h2>
+            <p>Enter the magic password to enter the playground</p>
+            
+            <div class="input-group">
+                <input type="password" id="password" placeholder="Enter password..." autocomplete="off">
+            </div>
+            
+            <button class="login-btn" onclick="checkPassword()">Enter Playground ✨</button>
+            
+            <div class="error" id="errorMsg">
+                Oops, sorry, you cannot open the website. Try again.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkPassword() {
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            
+            if (password === 'avni2012') {
+                // Redirect to main.html
+                window.location.href = 'main.html';
+            } else {
+                // Show error message
+                errorMsg.style.display = 'block';
+                document.getElementById('password').value = '';
+                
+                // Hide error after 4 seconds
+                setTimeout(() => {
+                    errorMsg.style.display = 'none';
+                }, 4000);
+            }
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // Continuous heart generation
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = ['💖', '💕', '💗'][Math.floor(Math.random() * 3)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDuration = (Math.random() * 3 + 8) + 's';
+            heart.style.animationDelay = (Math.random() * 5) + 's';
+            document.body.appendChild(heart);
+            
+            // Remove heart after animation
+            setTimeout(() => {
+                heart.remove();
+            }, 15000);
+        }
+
+        // Generate new hearts periodically
+        setInterval(createHeart, 3000);
+    </script>
+</body>
+</html>

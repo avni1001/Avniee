@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lily - Career Counselor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8c8dc 25%, #fad0c4 50%, #ffeaa7 75%, #ffe4e1 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="a" cx="50%" cy="50%"><stop offset="0%" stop-color="%23ff9ff3"/><stop offset="100%" stop-color="rgba(255,159,243,0)"/></radialGradient></defs><circle cx="20" cy="20" r="2" fill="url(%23a)"><animate attributeName="r" values="2;3;2" dur="3s" repeatCount="indefinite"/></circle><circle cx="80" cy="80" r="1.5" fill="url(%23a)"><animate attributeName="r" values="1.5;2.5;1.5" dur="4s" repeatCount="indefinite"/></circle></svg>');
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(20px);
+            border-radius: 28px;
+            box-shadow: 0 25px 50px rgba(255, 182, 193, 0.3);
+            width: 100%;
+            max-width: 500px;
+            max-height: 100vh;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '💕';
+            position: absolute;
+            font-size: 3em;
+            top: -20px;
+            right: -20px;
+            opacity: 0.3;
+        }
+
+        .header h1 {
+            font-size: 1.6em;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fafafa;
+            scrollbar-width: thin;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(#ff9ff3, #f368e0);
+            border-radius: 2px;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .ai-message {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 14px 18px;
+            border-radius: 20px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .ai-message .message-content {
+            background: white;
+            border: 2px solid #ffe4e1;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(255, 182, 193, 0.2);
+        }
+
+        .ai-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #ff9ff3, #f368e0);
+            border-radius: 50%;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1em;
+            flex-shrink: 0;
+        }
+
+        .input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #f0f0f0;
+            flex-shrink: 0;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            margin-bottom: 15px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #ffe4e1;
+            border-radius: 22px;
+            font-size: 1em;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #fff;
+            resize: none;
+        }
+
+        #userInput:focus {
+            border-color: #ff9ff3;
+            box-shadow: 0 0 0 3px rgba(255, 159, 243, 0.1);
+        }
+
+        #sendBtn {
+            width: 46px;
+            height: 46px;
+            border: none;
+            background: linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%);
+            color: white;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        #sendBtn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(255, 159, 243, 0.4);
+        }
+
+        #sendBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .next-btn {
+            flex: 1;
+            background: linear-gradient(135deg, #ff7675 0%, #fd79a8 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: 22px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 16px rgba(255, 118, 117, 0.3);
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 118, 117, 0.4);
+        }
+
+        .typing {
+            display: none;
+            padding: 12px 16px;
+            color: #999;
+            font-style: italic;
+            font-size: 0.9em;
+        }
+
+        .typing-dots {
+            display: inline-flex;
+            gap: 3px;
+            margin-left: 6px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: #ff9ff3;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+
+        @media (max-height: 600px) {
+            .chat-container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.4em;
+            }
+            
+            .input-container {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                border-radius: 20px;
+                margin: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌸 Lily</h1>
+            <p>Your friendly career counselor 💕</p>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message ai-message">
+                <div class="ai-avatar">🌸</div>
+                <div class="message-content">
+                    Hi there! I'm Lily, your career counselor 😊<br><br>
+                    Tell me, what stream interests you most?<br>
+                    💙 Science | 💰 Commerce | 🎨 Arts
+                </div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <div class="input-wrapper">
+                <input type="text" id="userInput" placeholder="Type here... (science/commerce/arts)" maxlength="200">
+                <button id="sendBtn" title="Send">➤</button>
+            </div>
+            <div class="typing" id="typingIndicator">
+                Lily is typing<span class="typing-dots">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </span>
+            </div>
+            <div class="button-row">
+                <button class="next-btn" onclick="window.location.href='game.html'">Next → Game</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        let conversationCount = 0;
+        let isTyping = false;
+
+        const responses = {
+            science: [
+                "🌟 **Science Stream** is perfect for you! Here are some amazing career paths:<br><br>" +
+                "🏥 **Medical Field** (Doctor/Surgeon): ₹15-50LPA+<br>" +
+                "🔧 **Engineering** (AI/ML, Software): ₹8-30LPA<br>" +
+                "🧪 **Research Scientist**: ₹10-25LPA<br><br>" +
+                "You're going to make a real difference! 💙 What specific area excites you?",
+
+                "Science lovers like you have endless opportunities! 🚀<br><br>" +
+                "💻 **Data Science/AI**: ₹12-40LPA (super hot right now!)<br>" +
+                "🦠 **Biotechnology**: ₹8-20LPA<br>" +
+                "🔬 **Pharma Research**: ₹10-25LPA<br><br>" +
+                "Which one sparks your curiosity? ✨",
+
+                "Wow, science is such a dynamic choice! 🔬<br><br>" +
+                "⚛️ **Nuclear Engineering**: ₹15-35LPA<br>" +
+                "🌍 **Environmental Science**: ₹8-18LPA<br>" +
+                "🧬 **Genetics**: ₹12-28LPA<br><br>" +
+                "You're on track for something extraordinary! 🌟"
+            ],
+
+            commerce: [
+                "💰 **Commerce Stream** - smart choice for financial success!<br><br>" +
+                "📊 **Chartered Accountant (CA)**: ₹12-60LPA+<br>" +
+                "💼 **Investment Banking**: ₹15-50LPA<br>" +
+                "📈 **Financial Analyst**: ₹8-25LPA<br><br>" +
+                "Money-making careers await you! Which one interests you most? ✨",
+
+                "Commerce opens doors to wealth creation! 💎<br><br>" +
+                "🏦 **Corporate Finance**: ₹10-30LPA<br>" +
+                "📱 **FinTech Specialist**: ₹12-35LPA<br>" +
+                "🔒 **Risk Management**: ₹9-22LPA<br><br>" +
+                "You're building a secure future! What excites you? 🚀",
+
+                "Love numbers? Commerce is your playground! 🧮<br><br>" +
+                "💳 **Digital Banking**: ₹10-28LPA<br>" +
+                "📉 **Stock Trading/Analysis**: ₹15-40LPA<br>" +
+                "🏢 **Management Consulting**: ₹12-35LPA<br><br>" +
+                "Which path calls to you? 🌟"
+            ],
+
+            arts: [
+                "🎨 **Arts Stream** - where creativity meets opportunity!<br><br>" +
+                "⚖️ **Lawyer**: ₹10-40LPA+<br>" +
+                "✨ **Graphic Designer/UX**: ₹8-25LPA<br>" +
+                "🧠 **Clinical Psychologist**: ₹12-30LPA<br><br>" +
+                "Your unique talents will shine! What sparks your passion? 💖",
+
+                "Arts is all about expression and impact! 🌈<br><br>" +
+                "📺 **Media/Journalism**: ₹8-22LPA<br>" +
+                "🎬 **Film Direction**: ₹10-50LPA+<br>" +
+                "🏛️ **Architecture**: ₹12-35LPA<br><br>" +
+                "You're going to create something beautiful! Which field? ✨",
+
+                "The arts world needs your creativity! 🎭<br><br>" +
+                "🎨 **Fashion Design**: ₹8-25LPA<br>" +
+                "📚 **Content Writing**: ₹7-20LPA<br>" +
+                "🎼 **Music Production**: ₹10-30LPA<br><br>" +
+                "What artistic path feels right for you? 🌸"
+            ]
+        };
+
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+            
+            if (!isUser) {
+                messageDiv.innerHTML = `
+                    <div class="ai-avatar">🌸</div>
+                    <div class="message-content">${content}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+            }
+            
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            if (isTyping) return;
+            isTyping = true;
+            typingIndicator.style.display = 'block';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            isTyping = false;
+            typingIndicator.style.display = 'none';
+        }
+
+        function getAIResponse(input) {
+            const text = input.toLowerCase().trim();
+            conversationCount++;
+
+            if (text.includes('science') || text.includes('sci') || text.includes('medical') || text.includes('doctor') || text.includes('engineering')) {
+                return responses.science[conversationCount % responses.science.length];
+            } else if (text.includes('commerce') || text.includes('com') || text.includes('ca') || text.includes('account') || text.includes('finance') || text.includes('business')) {
+                return responses.commerce[conversationCount % responses.commerce.length];
+            } else if (text.includes('arts') || text.includes('art') || text.includes('law') || text.includes('design') || text.includes('psychology') || text.includes('psych')) {
+                return responses.arts[conversationCount % responses.arts.length];
+            } else {
+                return "Hmm 🤔 I can help you best with career guidance for **Science**, **Commerce**, or **Arts** streams! Which one interests you? 💕<br><br>💙 Science | 💰 Commerce | 🎨 Arts";
+            }
+        }
+
+        function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message || isTyping) return;
+
+            sendBtn.disabled = true;
+            addMessage(message, true);
+            userInput.value = '';
+
+            showTyping();
+            
+            setTimeout(() => {
+                hideTyping();
+                const response = getAIResponse(message);
+                addMessage(response);
+                sendBtn.disabled = false;
+                userInput.focus();
+            }, 1500 + Math.random() * 500);
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        userInput.addEventListener('input', () => {
+            sendBtn.disabled = userInput.value.trim() === '';
+        });
+
+        // Focus & mobile keyboard handling
+        window.addEventListener('load', () => {
+            userInput.focus();
+        });
+
+        // Handle virtual keyboard
+        window.visualViewport?.addEventListener('resize', () => {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        });
+    </script>
+</body>
+</html>
